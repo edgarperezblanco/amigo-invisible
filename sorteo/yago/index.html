@@ -80,6 +80,21 @@ main.story{max-width:680px;padding:0 22px}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
 .center{text-align:center}
 footer{margin:0 0 30px}
+
+.roulette-wrap{width:100%;max-width:460px;margin:26px auto 0;transition:opacity .5s ease,transform .5s ease}
+.roulette-wrap.gone{opacity:0;transform:scale(.9)}
+.roulette{position:relative;height:150px;overflow:hidden;border-radius:18px;border:1px solid rgba(212,175,55,.35);background:radial-gradient(circle at 50% 50%,#1a1408,#07070a 75%);cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+.reel{position:absolute;left:0;top:22px;display:flex;gap:12px;will-change:transform}
+.ticket{flex:0 0 96px;height:106px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9px 4px;color:#2a1d04;background:linear-gradient(135deg,#a8822a,#f6e27a 45%,#d4af37 60%,#a8822a);-webkit-mask:radial-gradient(circle 8px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 8px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat;transition:transform .5s ease,filter .5s ease}
+.ticket small{font-size:.55rem;letter-spacing:.12em;font-weight:700;opacity:.75}
+.ticket b{font-family:'Playfair Display',serif;font-size:2.4rem;line-height:1}
+.ticket.win{transform:scale(1.12);filter:drop-shadow(0 0 14px rgba(246,226,122,.9)) brightness(1.15)}
+.marker{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:linear-gradient(180deg,transparent,rgba(246,226,122,.9),transparent);pointer-events:none}
+.marker::before{content:"";position:absolute;top:2px;left:-7px;border:8px solid transparent;border-top-color:#f6e27a}
+.btn:disabled{cursor:default}
+.scratch-wrap.pop{animation:pop .7s cubic-bezier(.2,.8,.2,1.2)}
+@keyframes pop{from{opacity:0;transform:scale(.85)}}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.scene>*{opacity:1;transform:none;filter:none;transition:none}}
 </style>
 </head>
@@ -114,13 +129,12 @@ footer{margin:0 0 30px}
   </section>
 
   <section class="scene">
-    <p class="mid">A cada uno le ha tocado<br>alguien de la familia.</p>
-    <p class="soft">Nunca tú mismo.<br>Nunca alguien de tu propia casa.</p>
+    <p class="mid">Alguien ya está tramando<br><span class="gold">lo que vas a llevar puesto.</span></p>
   </section>
 
   <section class="scene">
-    <p class="mid">Tu misión:<br><span class="gold">regalarle algo que se pueda poner.</span></p>
-    <p class="soft">Unas gafas. Una diadema.<br>Una nariz postiza. Un sombrero.</p>
+    <p class="mid">Olvida la colonia<br>y los calcetines.</p>
+    <p class="mid"><span class="gold">Esto va de gafas, diademas<br>y narices postizas.</span></p>
   </section>
 
   <section class="scene">
@@ -164,7 +178,12 @@ footer{margin:0 0 30px}
 
   <section class="scene final" id="final">
     <p class="mid">Yago,<br>ha llegado el momento.</p>
-    <div class="scratch-wrap">
+    <div class="roulette-wrap" id="rwrap">
+      <div class="roulette" id="roul" role="button" aria-label="Parar la ruleta"><div class="reel" id="reel"></div><div class="marker"></div></div>
+      <p class="hint" id="rhint">🎟️ Toca para parar la ruleta</p>
+      <div class="center"><button class="btn" id="stop" type="button">✋ ¡Parar!</button></div>
+    </div>
+    <div class="scratch-wrap" id="swrap" hidden>
       <div class="scratch-label">Te ha tocado regalar a</div>
       <div class="scratch" id="card">
         <div class="prize"><div class="name gold" id="name"></div><div class="sub" id="sub">🤐 Secreto absoluto hasta Nochevieja</div></div>
@@ -250,7 +269,38 @@ footer{margin:0 0 30px}
     var n=reveal(S);nameEl.textContent=n;document.getElementById('name2').textContent=n;
     nameEl.style.visibility='visible';subEl.style.visibility='visible';
   }
-  if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,1200);})]).then(start);}else start();
+  window.startScratch=function(){if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,1200);})]).then(start);}else start();};
+
+  // Ruleta de tickets
+  (function(){
+    var reel=document.getElementById('reel'),roul=document.getElementById('roul'),btn=document.getElementById('stop'),
+        rhint=document.getElementById('rhint'),rwrap=document.getElementById('rwrap'),swrap=document.getElementById('swrap');
+    var N=30,LOOPS=3,STEP=108,TW=96,nums=[],tickets=[];
+    for(var i=0;i<N;i++)nums.push(String(Math.floor(Math.random()*900)+100));
+    for(var k=0;k<N*LOOPS;k++){var t=document.createElement('div');t.className='ticket';t.innerHTML='<small>AMIGO INVISIBLE</small><b>?</b><small>Nº '+nums[k%N]+'</small>';reel.appendChild(t);tickets.push(t);}
+    var x=Math.random()*N*STEP,v=950,lastT=null,state='spin',L=N*STEP;
+    function draw(){reel.style.transform='translate3d('+(-x)+'px,0,0)';}
+    function loop(ts){
+      if(state!=='spin')return;
+      if(lastT!==null){x+=v*Math.min(.05,(ts-lastT)/1000);if(x>=L)x-=L;}
+      lastT=ts;draw();requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+    function stop(){
+      if(state!=='spin')return;state='stopping';btn.disabled=true;btn.style.opacity=.5;rhint.textContent='🥁 Redoble de tambores...';
+      var C=roul.clientWidth,idx=Math.ceil((x+1400+C/2-TW/2)/STEP),x0=x,x1=idx*STEP+TW/2-C/2,dur=3200,t0=null;
+      function ease(p){return 1-Math.pow(1-p,4);}
+      function an(ts){if(t0===null)t0=ts;var p=Math.min(1,(ts-t0)/dur);x=x0+(x1-x0)*ease(p);draw();
+        if(p<1)requestAnimationFrame(an);else win(tickets[idx]);}
+      requestAnimationFrame(an);
+    }
+    function win(t){
+      state='done';t.classList.add('win');t.innerHTML='<small>¡ES TUYO!</small><b>★</b><small>RASCA</small>';
+      rhint.textContent='🎉 ¡Ticket premiado!';if(navigator.vibrate)navigator.vibrate(40);
+      setTimeout(function(){rwrap.classList.add('gone');setTimeout(function(){rwrap.hidden=true;swrap.hidden=false;swrap.classList.add('pop');window.startScratch();},500);},1300);
+    }
+    roul.addEventListener('click',stop);btn.addEventListener('click',stop);
+  })();
 
   function confetti(){
     var c=document.getElementById('confetti'),x=c.getContext('2d'),w=c.width=innerWidth*dpr,h=c.height=innerHeight*dpr;
