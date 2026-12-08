@@ -221,7 +221,7 @@ footer{margin:0 0 30px}
       after=document.getElementById('after'),done=false,drawing=false,last=null,moves=0,W=0,H=0,dpr=1;
 
   function paint(){
-    var r=card.getBoundingClientRect();dpr=Math.max(1,window.devicePixelRatio||1);W=r.width;H=r.height;
+    dpr=Math.max(1,window.devicePixelRatio||1);W=card.clientWidth;H=card.clientHeight;
     cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.globalCompositeOperation='source-over';
     var g=ctx.createLinearGradient(0,0,W,H);
@@ -238,7 +238,7 @@ footer{margin:0 0 30px}
     ctx.font='600 13px Inter,system-ui,sans-serif';ctx.fillStyle='rgba(40,28,4,.7)';ctx.fillText('y descubre tu misión',W/2,H/2+22);
     ctx.globalCompositeOperation='destination-out';ctx.lineCap='round';ctx.lineJoin='round';
   }
-  function pos(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+  function pos(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
   function scratch(p){
     ctx.lineWidth=Math.max(34,W*.11);
     ctx.beginPath();
@@ -297,7 +297,7 @@ footer{margin:0 0 30px}
     function win(t){
       state='done';t.classList.add('win');t.innerHTML='<small>¡ES TUYO!</small><b>★</b><small>RASCA</small>';
       rhint.textContent='🎉 ¡Ticket premiado!';if(navigator.vibrate)navigator.vibrate(40);
-      setTimeout(function(){rwrap.classList.add('gone');setTimeout(function(){rwrap.hidden=true;swrap.hidden=false;swrap.classList.add('pop');window.startScratch();},500);},1300);
+      setTimeout(function(){rwrap.classList.add('gone');setTimeout(function(){rwrap.hidden=true;swrap.hidden=false;swrap.classList.add('pop');setTimeout(window.startScratch,750);},500);},1300);
     }
     roul.addEventListener('click',stop);btn.addEventListener('click',stop);
   })();
