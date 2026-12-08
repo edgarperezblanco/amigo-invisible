@@ -56,8 +56,8 @@ footer{margin-top:40px;text-align:center;font-size:.8rem;color:#7d7566}
 .scratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .9s ease}
 .scratch.done canvas{opacity:0;pointer-events:none}
 .hint{text-align:center;margin-top:12px;font-size:.9rem;color:var(--muted);min-height:1.4em}
-.after{opacity:0;transform:translateY(14px);transition:all .8s ease;pointer-events:none}
-.after.show{opacity:1;transform:none;pointer-events:auto}
+.after{opacity:0;max-height:0;overflow:hidden;transform:translateY(14px);transition:all .8s ease;pointer-events:none}
+.after.show{opacity:1;max-height:320px;transform:none;pointer-events:auto}
 .secret{text-align:center;margin-top:18px;font-size:1.05rem}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
 .center{text-align:center}
@@ -87,16 +87,40 @@ footer{margin-top:40px;text-align:center;font-size:.8rem;color:#7d7566}
     <div class="center"><button class="btn ghost" id="hide" type="button">🙈 Tapar otra vez</button></div>
   </div>
 
-  <section class="card" style="margin-top:28px">
-    <h2>📜 Recordatorio rápido</h2>
+  <h2 class="serif center" style="margin-top:40px;font-size:1.9rem"><span class="gold">Las reglas del juego</span></h2>
+
+  <section class="card">
+    <h2>🔮 Cómo funciona</h2>
     <ol class="steps">
-      <li><div><strong>Un accesorio que se lleve puesto:</strong> gafas, diadema, nariz postiza, sombrero...</div></li>
-      <li><div><strong>Personalizado y cutre:</strong> del bazar y con celo vale. Gastar poco, reír mucho.</div></li>
-      <li><div><strong>Con una notita corta</strong> que explique el porqué (ChatGPT permitido).</div></li>
-      <li><div><strong>Foto final</strong> de todos con nuestros complementos para recibir el 2027.</div></li>
+      <li><div><strong>Este enlace es solo tuyo.</strong> No lo reenvíes ni lo enseñes.</div></li>
+      <li><div><strong>Rasca la tarjeta dorada</strong> para descubrir a quién te toca regalar.</div></li>
+      <li><div><strong>Guarda el secreto</strong> hasta Nochevieja. Ni pistas, ni miraditas, ni “¿a quién te ha tocado?”.</div></li>
     </ol>
-    <div class="center"><a class="btn" href="../../">Ver todas las reglas</a></div>
+    <p class="small" style="margin-top:14px">El sorteo ya está hecho: nadie se regala a sí mismo ni a alguien de su propia familia.</p>
   </section>
+
+<section class="card">
+  <h2>🎭 El regalo: algo que se lleve puesto</h2>
+  <p>Este año nada de cotillón aburrido. Tu regalo tiene que ser un <strong>accesorio vestible</strong> que tu persona pueda ponerse esa noche:</p>
+  <div class="chips"><span class="chip">🕶️ Gafas</span><span class="chip">👑 Diadema</span><span class="chip">🤡 Nariz postiza</span><span class="chip">🎩 Sombrero</span><span class="chip">🎀 Pajarita</span><span class="chip">🧣 Bufanda</span><span class="chip">🥸 Bigote</span><span class="chip">📿 Collar</span></div>
+  <p style="margin-top:14px">La gracia es <strong>personalizarlo</strong> con algo de esa persona: su trabajo, una manía, una anécdota... Por ejemplo, si le toca alguien que es frutero: diadema del chino + un plátano pegado con celo. Listo.</p>
+</section>
+
+<section class="card">
+  <h2>🪙 Cuanto más cutre, mejor</h2>
+  <p>No hay que gastar casi nada: el bazar de la esquina es tu mejor aliado. Cartón, celo, rotulador, purpurina... <strong>cualquier chorrada vale</strong>. Lo cutre no resta puntos, suma. El objetivo es uno: <strong>hacer reír</strong>.</p>
+</section>
+
+<section class="card">
+  <h2>✍️ La notita</h2>
+  <p>Acompaña el regalo con una <strong>nota corta</strong> que explique el porqué o suelte una bromita. Usar ChatGPT está más que aceptado. 😉</p>
+  <div class="quote">“El otro día fui a tu frutería y te olvidaste los plátanos. Esto es para que te acuerdes.”</div>
+</section>
+
+<section class="card">
+  <h2>📸 La foto final</h2>
+  <p>En Nochevieja cada uno abre su regalo, lee su nota en voz alta y <strong>se lo pone</strong>. Y para cerrar: todos juntos con nuestros complementos en una <strong>foto final</strong> para recibir el 2027 como se merece. 🥂</p>
+</section>
 
 <script>
 (function(){
